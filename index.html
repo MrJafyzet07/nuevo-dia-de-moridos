@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Día de Muertos - Tradiciones Mexicanas</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Arial', sans-serif; }
+        body { 
+            background: #1a1a2e; 
+            color: #fff; 
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><path d="M20,20 C40,10 60,10 80,20 C90,40 90,60 80,80 C60,90 40,90 20,80 C10,60 10,40 20,20 Z" fill="none" stroke="%238B0000" stroke-width="1" opacity="0.1"/></svg>');
+        }
+        .container { max-width: 1000px; margin: 0 auto; padding: 20px; }
+        header { text-align: center; margin-bottom: 30px; position: relative; }
+        h1 { 
+            color: #ffcc00; 
+            font-size: 3rem; 
+            margin-bottom: 10px; 
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            font-family: 'Georgia', serif;
+        }
+        h2 { 
+            color: #ffcc00; 
+            margin: 20px 0 15px; 
+            padding-bottom: 8px;
+            border-bottom: 2px solid #8B0000;
+            font-family: 'Georgia', serif;
+        }
+        h3 {
+            color: #ff9933;
+            margin: 15px 0 10px;
+        }
+        p { margin-bottom: 15px; line-height: 1.6; }
+        .game-container, .form-container, .content-section { 
+            background: #2d2d44; 
+            padding: 25px; 
+            border-radius: 10px; 
+            margin: 25px 0;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            border: 1px solid #444;
+        }
+        .game-info { display: flex; justify-content: space-between; margin-bottom: 15px; }
+        #gameCanvas { background: #0f0f1a; display: block; margin: 0 auto; border: 2px solid #8B0000; }
+        button { 
+            background: #ffcc00; 
+            color: #8B0000; 
+            border: none; 
+            padding: 10px 20px; 
+            margin: 10px 5px; 
+            border-radius: 5px; 
+            cursor: pointer; 
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        button:hover {
+            background: #ffdb4d;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .instructions { background: #1a1a2e; padding: 15px; border-radius: 5px; margin-top: 15px; }
+        
+        /* Estilos para el formulario */
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; color: #ffcc00; }
+        input, select, textarea { 
+            width: 100%; 
+            padding: 10px; 
+            border-radius: 5px; 
+            border: 1px solid #8B0000; 
+            background: #1a1a2e; 
+            color: #fff; 
+        }
+        textarea { height: 100px; resize: vertical; }
+        .rating { display: flex; justify-content: space-between; margin: 10px 0; }
+        .rating input { display: none; }
+        .rating label { font-size: 24px; cursor: pointer; color: #555; }
+        .rating input:checked ~ label { color: #ffcc00; }
+        .rating label:hover, .rating label:hover ~ label { color: #ffcc00; }
+        .btn-group { display: flex; justify-content: space-between; }
+        .btn-group button { width: 48%; }
+        .success-message { background: #4CAF50; color: white; padding: 10px; border-radius: 5px; margin-top: 10px; display: none; }
+        .error-message { background: #f44336; color: white; padding: 10px; border-radius: 5px; margin-top: 10px; display: none; }
+        
+        /* Galería de imágenes */
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .gallery-item {
+            border-radius: 5px;
+            overflow: hidden;
+            height: 150px;
+            position: relative;
+        }
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        .gallery-item:hover img {
+            transform: scale(1.05);
+        }
+        .gallery-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(139, 0, 0, 0.7);
+            color: white;
+            padding: 5px;
+            font-size: 0.8rem;
+            text-align: center;
+        }
+        
+        /* Elementos decorativos */
+        .decoration {
+            text-align: center;
+            margin: 20px 0;
+            font-size: 2rem;
+            color: #ffcc00;
+        }
+        
+        /* Navegación */
+        nav {
+            background: #2d2d44;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        nav ul {
+            display: flex;
+            justify-content: center;
+            list-style: none;
+            flex-wrap: wrap;
+        }
+        nav li {
+            margin: 0 10px;
+        }
+        nav a {
+            color: #ffcc00;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+        nav a:hover {
+            background: #3d3d5d;
+        }
+        
+        /* Sección de elementos de ofrenda */
+        .offering-elements {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .offering-item {
+            background: #3d3d5d;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #ffcc00;
+        }
+        
+        /* Pie de página */
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            border-top: 1px solid #444;
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .gallery {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+            h1 {
+                font-size: 2.2rem;
+            }
+            nav ul {
+                flex-direction: column;
+                align-items: center;
+            }
+            nav li {
+                margin: 5px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="decoration">💀 🕯️ 🌼 💀</div>
+            <h1>Día de Muertos</h1>
+            <p>Celebrando la vida a través de la memoria</p>
+            <div class="decoration">💀 🕯️ 🌼 💀</div>
+        </header>
+        
+        <nav>
+            <ul>
+                <li><a href="#origen">Origen</a></li>
+                <li><a href="#tradiciones">Tradiciones</a></li>
+                <li><a href="#catrina">La Catrina</a></li>
+                <li><a href="#ofrenda">La Ofrenda</a></li>
+                <li><a href="#celebracion">Celebración</a></li>
+                <li><a href="#juego">Juego</a></li>
+                <li><a href="#formulario">Opinión</a></li>
+            </ul>
+        </nav>
+        
+        <section id="origen" class="content-section">
+            <h2>Origen del Día de Muertos</h2>
+            <p>El Día de Muertos es una celebración mexicana de origen prehispánico que honra a los difuntos el 2 de noviembre, coincidiendo con las celebraciones católicas del Día de los Fieles Difuntos y Todos los Santos.</p>
+            
+            <h3>Raíces Prehispánicas</h3>
+            <p>Los orígenes de la celebración del Día de Muertos en México son anteriores a la llegada de los españoles. Hay registro de celebraciones en las etnias mexica, maya, purépecha y totonaca. Los rituales que celebran la vida de los ancestros se realizan en estas civilizaciones desde hace al menos 3,000 años.</p>
+            
+            <h3>Sincretismo Cultural</h3>
+            <p>Con la llegada de los españoles, la festividad se mezcló con las tradiciones católicas, dando lugar al actual Día de Muertos. Aunque similar en fecha y propósito al Halloween estadounidense, el Día de Muertos tiene un significado muy diferente, centrado en celebrar y recordar a los seres queridos que han fallecido.</p>
+            
+            <div class="gallery">
+                <div class="gallery-item">
+                    <img src="https://images.unsplash.com/photo-1542038784456-1ea8e935640e?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" alt="Altar de muertos tradicional">
+                    <div class="gallery-caption">Altar tradicional</div>
+                </div>
+                <div class="gallery-item">
+                    <img src="https://images.unsplash.com/photo-1572199735610-a92e6d93b2b1?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" alt="Calaveras de azúcar">
+                    <div class="gallery-caption">Calaveras de azúcar</div>
+                </div>
+                <div class="gallery-item">
+                    <img src="https://images.unsplash.com/photo-1572021335466-6fc6f14eab31?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" alt="Cempasúchil">
+                    <div class="gallery-caption">Flor de cempasúchil</div>
+                </div>
+            </div>
+        </section>
+        
+        <section id="tradiciones" class="content-section">
+            <h2>Tradiciones del Día de Muertos</h2>
+            <p>El Día de Muertos es una festividad llena de color, sabores, aromas y tradiciones que varían según la región de México.</p>
+            
+            <h3>Principales Tradiciones</h3>
+            <ul>
+                <li><strong>Ofrendas y altares:</strong> Se colocan en hogares y cementerios para honrar a los difuntos.</li>
+                <li><strong>Flores de cempasúchil:</strong> Su color y aroma guían a las almas hacia las ofrendas.</li>
+                <li><strong>Calaveritas de azúcar:</strong> Pequeñas calaveras decoradas con los nombres de los difuntos.</li>
+                <li><strong>Pan de muerto:</strong> Pan dulce decorado con "huesos" y azúcar.</li>
+                <li><strong>Papel picado:</strong> Decoraciones de papel con diseños de calaveras y flores.</li>
+                <li><strong>Visitas a cementerios:</strong> Las familias limpian y decoran las tumbas de sus seres queridos.</li>
+            </ul>
+            
+            <h3>Celebraciones Regionales</h3>
+            <p>En diferentes regiones de México, la celebración tiene matices particulares. En Michoacán, la celebración es especialmente colorida con la Noche de Muertos. En Yucatán, se celebra el Hanal Pixán, y en Oaxaca, las comparsas y calendas son parte fundamental de la festividad.</p>
+        </section>
+        
+        <section id="catrina" class="content-section">
+            <h2>La Catrina</h2>
+            <p>La Catrina, originalmente llamada La Calavera Garbancera, es una figura creada por el artista José Guadalupe Posada y bautizada por el muralista Diego Rivera. Se ha convertido en uno de los símbolos más reconocibles del Día de Muertos.</p>
+            
+            <h3>Origen y Significado</h3>
+            <p>Posada creó La Catrina como una crítica a las clases sociales que pretendían imitar los estilos europeos, negando sus raíces indígenas. La figura representa una calavera vestida con ropas elegantes, recordando que la muerte es democrática y nos llega a todos, sin importar la clase social.</p>
+            
+            <h3>Evolución en la Cultura Popular</h3>
+            <p>Diego Rivera incluyó a La Catrina en su mural "Sueño de una tarde dominical en la Alameda Central", dándole el nombre con el que hoy la conocemos. Desde entonces, se ha convertido en un ícono de la cultura mexicana, apareciendo en diversas manifestaciones artísticas y culturales.</p>
+            
+            <div class="gallery">
+                <div class="gallery-item">
+                    <img src="https://images.unsplash.com/photo-1572021335466-6fc6f14eab31?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" alt="La Catrina">
+                    <div class="gallery-caption">La Catrina</div>
+                </div>
+                <div class="gallery-item">
+                    <img src="https://images.unsplash.com/photo-1542736667-069246bdbc6d?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" alt="Mujer pintada como Catrina">
+                    <div class="gallery-caption">Maquillaje de Catrina</div>
+                </div>
+            </div>
+        </section>
+        
+        <section id="ofrenda" class="content-section">
+            <h2>La Ofrenda de Día de Muertos</h2>
+            <p>La ofrenda es el elemento central de la celebración del Día de Muertos. Se trata de un altar lleno de símbolos y significados que honra a los difuntos y les da la bienvenida en su regreso anual al mundo de los vivos.</p>
+            
+            <h3>Elementos de la Ofrenda</h3>
+            <div class="offering-elements">
+                <div class="offering-item">
+                    <h4>Agua</h4>
+                    <p>Para saciar la sed de las almas después del largo viaje.</p>
+                </div>
+                <div class="offering-item">
+                    <h4>Velas y veladoras</h4>
+                    <p>Guían a las almas con su luz y representan la fe.</p>
+                </div>
+                <div class="offering-item">
+                    <h4>Flores de cempasúchil</h4>
+                    <p>Su color y aroma marcan el camino que las almas deben seguir.</p>
+                </div>
+                <div class="offering-item">
+                    <h4>Copal e incienso</h4>
+                    <p>Para limpiar el lugar de malos espíritus y elevar las plegarias.</p>
+                </div>
+                <div class="offering-item">
+                    <h4>Pan de muerto</h4>
+                    <p>Representa el ciclo de la vida y la muerte.</p>
+                </div>
+                <div class="offering-item">
+                    <h4>Comida y bebida favorita</h4>
+                    <p>Para agasajar a los difuntos con sus platillos preferidos.</p>
+                </div>
+                <div class="offering-item">
+                    <h4>Fotografías</h4>
+                    <p>Para recordar y honrar a quienes se dedica la ofrenda.</p>
+                </div>
+                <div class="offering-item">
+                    <h4>Calaveritas de azúcar</h4>
+                    <p>Recuerdan la inevitabilidad de la muerte.</p>
+                </div>
+            </div>
+            
+            <h3>Niveles de la Ofrenda</h3>
+            <p>Las ofrendas tradicionales suelen tener varios niveles (generalmente 2 o 7), que representan los diferentes planos espirituales que las almas deben atravesar. Cada nivel tiene un significado específico en el viaje de las almas.</p>
+        </section>
+        
+        <section id="celebracion" class="content-section">
+            <h2>Celebración en la Actualidad</h2>
+            <p>Hoy en día, el Día de Muertos se celebra en todo México y en muchas comunidades de mexicanos en el extranjero, combinando tradiciones ancestrales con expresiones contemporáneas.</p>
+            
+            <h3>Festividades Contemporáneas</h3>
+            <p>Además de las celebraciones familiares, en muchas ciudades se organizan desfiles, festivales y exposiciones. El desfile de Día de Muertos en la Ciudad de México, inspirado en la película Spectre de James Bond, se ha convertido en un evento masivo que atrae a miles de participantes y espectadores.</p>
+            
+            <h3>Patrimonio Cultural</h3>
+            <p>En 2008, la UNESCO declaró la celebración del Día de Muertos como Patrimonio Cultural Inmaterial de la Humanidad, reconociendo su importancia como expresión cultural viva y tradicional.</p>
+            
+            <div class="gallery">
+                <div class="gallery-item">
+                    <img src="https://images.unsplash.com/photo-1572284548022-aa96c60821f8?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" alt="Desfile de Día de Muertos">
+                    <div class="gallery-caption">Desfile en Ciudad de México</div>
+                </div>
+                <div class="gallery-item">
+                    <img src="https://images.unsplash.com/photo-1572285078737-9c6376cbf5dc?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" alt="Celebración en cementerio">
+                    <div class="gallery-caption">Celebración en panteón</div>
+                </div>
+            </div>
+        </section>
+        
+        <section id="juego" class="game-container">
+            <h2>Minijuego: Huir con La Catrina</h2>
+            <div class="game-info">
+                <div>Velocidad: <span id="speed">5</span></div>
+                <div>Distancia: <span id="distance">0</span></div>
+                <div>Vidas: <span id="lives">3</span></div>
+            </div>
+            <canvas id="gameCanvas" width="750" height="400"></canvas>
+            <div>
+                <button id="startBtn">Comenzar</button>
+                <button id="resetBtn">Reiniciar</button>
+            </div>
+            <div class="instructions">
+                <p>Usa las flechas ← → para mover a La Catrina. Evita los obstáculos para aumentar velocidad. Si chocas, pierdes velocidad y vidas.</p>
+            </div>
+        </section>
+        
+        <!-- Formulario de Satisfacción -->
+        <section id="formulario" class="form-container">
+            <h2>Formulario de Satisfacción</h2>
+            <p>¡Ayúdanos a mejorar! Por favor, comparte tu opinión sobre nuestra página del Día de Muertos.</p>
+            
+            <form id="satisfactionForm">
+                <div class="form-group">
+                    <label for="name">Nombre:</label>
+                    <input type="text" id="name" name="name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">Correo electrónico:</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>¿Cómo calificarías tu experiencia en nuestra página?</label>
+                    <div class="rating">
+                        <input type="radio" id="star5" name="rating" value="5">
+                        <label for="star5">★</label>
+                        <input type="radio" id="star4" name="rating" value="4">
+                        <label for="star4">★</label>
+                        <input type="radio" id="star3" name="rating" value="3">
+                        <label for="star3">★</label>
+                        <input type="radio" id="star2" name="rating" value="2">
+                        <label for="star2">★</label>
+                        <input type="radio" id="star1" name="rating" value="1">
+                        <label for="star1">★</label>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="category">¿Qué te pareció más interesante?</label>
+                    <select id="category" name="category" required>
+                        <option value="">Selecciona una opción</option>
+                        <option value="origen">Origen e historia</option>
+                        <option value="tradiciones">Tradiciones</option>
+                        <option value="catrina">La Catrina</option>
+                        <option value="ofrenda">La ofrenda</option>
+                        <option value="celebracion">Celebración actual</option>
+                        <option value="juego">El minijuego</option>
+                        <option value="todo">Todo en general</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="comments">Comentarios adicionales:</label>
+                    <textarea id="comments" name="comments" placeholder="Comparte cualquier sugerencia o comentario adicional..."></textarea>
+                </div>
+                
+                <div class="btn-group">
+                    <button type="submit" id="submitBtn">Enviar Comentarios</button>
+                    <button type="button" id="viewCommentsBtn">Ver Comentarios Anteriores</button>
+                </div>
+            </form>
+            
+            <div id="successMessage" class="success-message">
+                ¡Gracias por tus comentarios! Tu opinión ha sido registrada.
+            </div>
+            
+            <div id="errorMessage" class="error-message">
+                Ha ocurrido un error al enviar tus comentarios. Por favor, inténtalo de nuevo.
+            </div>
+        </section>
+        
+        <!-- Sección para mostrar comentarios anteriores -->
+        <section id="commentsSection" class="form-container" style="display: none;">
+            <h2>Comentarios Anteriores</h2>
+            <div id="commentsList"></div>
+            <button id="backToFormBtn">Volver al Formulario</button>
+        </section>
+        
+        <footer>
+            <p>Página educativa sobre el Día de Muertos - Tradiciones Mexicanas</p>
+            <p>© 2023 - Todos los derechos reservados</p>
+        </footer>
+    </div>
+
+    <script>
+        // Variables del juego
+        let canvas, ctx, gameRunning = false, animationId;
+        const player = { x: 50, y: 200, width: 40, height: 60, speed: 5, color: '#ffcc00' };
+        let obstacles = [];
+        const obstacleTypes = [
+            { width: 40, height: 40, color: '#8B0000' },
+            { width: 60, height: 40, color: '#4a0000' },
+            { width: 30, height: 50, color: '#5d4037' }
+        ];
+        let gameStats = { distance: 0, lives: 3, speed: 5, obstacleFrequency: 120, frames: 0 };
+
+        // Inicializar juego
+        function init() {
+            canvas = document.getElementById('gameCanvas');
+            ctx = canvas.getContext('2d');
+            document.addEventListener('keydown', (e) => {
+                if (!gameRunning) return;
+                if (e.key === 'ArrowLeft' && player.x > player.width/2) player.x -= player.speed;
+                if (e.key === 'ArrowRight' && player.x < canvas.width - player.width/2) player.x += player.speed;
+            });
+            document.getElementById('startBtn').addEventListener('click', startGame);
+            document.getElementById('resetBtn').addEventListener('click', resetGame);
+            drawInitialScreen();
+            
+            // Inicializar formulario
+            initForm();
+            
+            // Inicializar navegación suave
+            initSmoothScroll();
+        }
+
+        // Navegación suave
+        function initSmoothScroll() {
+            document.querySelectorAll('nav a').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href');
+                    const targetElement = document.querySelector(targetId);
+                    
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 20,
+                        behavior: 'smooth'
+                    });
+                });
+            });
+        }
+
+        // Pantalla inicial
+        function drawInitialScreen() {
+            ctx.fillStyle = '#0f0f1a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#ffcc00';
+            ctx.font = 'bold 36px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('Huir con La Catrina', canvas.width/2, 80);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '18px Arial';
+            ctx.fillText('Usa las flechas para moverte', canvas.width/2, 150);
+            drawCatrina(canvas.width/2, 280, 60, 80);
+        }
+
+        // Dibujar La Catrina
+        function drawCatrina(x, y, w, h) {
+            ctx.fillStyle = player.color;
+            ctx.fillRect(x - w/2, y - h/2, w, h);
+            ctx.fillStyle = '#000000';
+            ctx.beginPath();
+            ctx.ellipse(x, y - h/2 - 10, w/1.5, 15, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#000000';
+            ctx.beginPath();
+            ctx.arc(x - w/4, y - h/4, 5, 0, Math.PI * 2);
+            ctx.arc(x + w/4, y - h/4, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(x, y, w/3, 0, Math.PI, false);
+            ctx.stroke();
+        }
+
+        // Iniciar juego
+        function startGame() {
+            if (gameRunning) return;
+            gameRunning = true;
+            obstacles = [];
+            gameStats = { distance: 0, lives: 3, speed: 5, obstacleFrequency: 120, frames: 0 };
+            player.speed = 5;
+            player.x = 50;
+            updateGameStats();
+            gameLoop();
+        }
+
+        // Reiniciar juego
+        function resetGame() {
+            cancelAnimationFrame(animationId);
+            gameRunning = false;
+            drawInitialScreen();
+        }
+
+        // Bucle principal
+        function gameLoop() {
+            if (!gameRunning) return;
+            ctx.fillStyle = '#0f0f1a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            gameStats.frames++;
+            gameStats.distance += Math.floor(player.speed / 2);
+            if (gameStats.frames % gameStats.obstacleFrequency === 0) generateObstacle();
+            updateObstacles();
+            drawCatrina(player.x, player.y, player.width, player.height);
+            checkCollisions();
+            updateGameStats();
+            animationId = requestAnimationFrame(gameLoop);
+        }
+
+        // Generar obstáculos
+        function generateObstacle() {
+            const type = obstacleTypes[Math.floor(Math.random() * obstacleTypes.length)];
+            obstacles.push({
+                x: canvas.width,
+                y: canvas.height - type.height - 10,
+                width: type.width,
+                height: type.height,
+                color: type.color,
+                speed: player.speed / 2 + Math.random() * 2
+            });
+            if (gameStats.obstacleFrequency > 60) gameStats.obstacleFrequency -= 0.5;
+        }
+
+        // Actualizar obstáculos
+        function updateObstacles() {
+            for (let i = obstacles.length - 1; i >= 0; i--) {
+                const o = obstacles[i];
+                o.x -= o.speed;
+                ctx.fillStyle = o.color;
+                ctx.fillRect(o.x, o.y, o.width, o.height);
+                if (o.x + o.width < 0) {
+                    obstacles.splice(i, 1);
+                    if (player.speed < 15) {
+                        player.speed += 0.2;
+                        gameStats.speed = Math.floor(player.speed);
+                    }
+                }
+            }
+        }
+
+        // Verificar colisiones
+        function checkCollisions() {
+            for (let i = 0; i < obstacles.length; i++) {
+                const o = obstacles[i];
+                if (player.x < o.x + o.width && player.x + player.width/2 > o.x &&
+                    player.y < o.y + o.height && player.y + player.height/2 > o.y) {
+                    if (player.speed > 3) player.speed -= 2;
+                    gameStats.speed = Math.floor(player.speed);
+                    gameStats.lives--;
+                    obstacles.splice(i, 1);
+                    if (gameStats.lives <= 0) endGame();
+                    break;
+                }
+            }
+        }
+
+        // Finalizar juego
+        function endGame() {
+            gameRunning = false;
+            cancelAnimationFrame(animationId);
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#ffcc00';
+            ctx.font = 'bold 36px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('¡Fin del Juego!', canvas.width/2, canvas.height/2 - 30);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '24px Arial';
+            ctx.fillText(`Distancia: ${gameStats.distance}`, canvas.width/2, canvas.height/2 + 20);
+        }
+
+        // Actualizar estadísticas
+        function updateGameStats() {
+            document.getElementById('speed').textContent = gameStats.speed;
+            document.getElementById('distance').textContent = gameStats.distance;
+            document.getElementById('lives').textContent = gameStats.lives;
+        }
+
+        // Funciones para el formulario de satisfacción
+        function initForm() {
+            const form = document.getElementById('satisfactionForm');
+            const viewCommentsBtn = document.getElementById('viewCommentsBtn');
+            const backToFormBtn = document.getElementById('backToFormBtn');
+            
+            form.addEventListener('submit', handleFormSubmit);
+            viewCommentsBtn.addEventListener('click', showPreviousComments);
+            backToFormBtn.addEventListener('click', () => {
+                document.getElementById('commentsSection').style.display = 'none';
+                document.getElementById('formulario').style.display = 'block';
+            });
+        }
+
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            
+            const formData = {
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                rating: document.querySelector('input[name="rating"]:checked').value,
+                category: document.getElementById('category').value,
+                comments: document.getElementById('comments').value,
+                date: new Date().toLocaleString()
+            };
+            
+            // Guardar en base de datos local (localStorage)
+            saveToLocalStorage(formData);
+            
+            // Enviar por correo (simulado)
+            sendEmail(formData);
+            
+            // Mostrar mensaje de éxito
+            document.getElementById('successMessage').style.display = 'block';
+            document.getElementById('errorMessage').style.display = 'none';
+            
+            // Limpiar formulario
+            document.getElementById('satisfactionForm').reset();
+            
+            // Ocultar mensaje después de 5 segundos
+            setTimeout(() => {
+                document.getElementById('successMessage').style.display = 'none';
+            }, 5000);
+        }
+
+        function saveToLocalStorage(data) {
+            let comments = JSON.parse(localStorage.getItem('diaMuertosComments') || '[]');
+            comments.push(data);
+            localStorage.setItem('diaMuertosComments', JSON.stringify(comments));
+        }
+
+        function sendEmail(data) {
+            // En un entorno real, aquí se enviaría una petición a un servidor
+            // que maneje el envío de correos electrónicos
+            console.log('Enviando comentarios por correo:', data);
+            
+            // Simulación de envío de correo
+            // En un caso real, usarías fetch() o XMLHttpRequest para enviar los datos a tu servidor
+            // que luego enviaría el correo usando un servicio como SendGrid, Mailgun, etc.
+            
+            // Ejemplo de cómo sería con fetch (descomenta y adapta para tu caso):
+            /*
+            fetch('tu-servidor-para-enviar-correo.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(result => {
+                console.log('Correo enviado:', result);
+            })
+            .catch(error => {
+                console.error('Error al enviar correo:', error);
+                document.getElementById('errorMessage').style.display = 'block';
+                document.getElementById('successMessage').style.display = 'none';
+            });
+            */
+        }
+
+        function showPreviousComments() {
+            const comments = JSON.parse(localStorage.getItem('diaMuertosComments') || '[]');
+            const commentsList = document.getElementById('commentsList');
+            
+            if (comments.length === 0) {
+                commentsList.innerHTML = '<p>No hay comentarios anteriores.</p>';
+            } else {
+                let html = '';
+                comments.forEach(comment => {
+                    html += `
+                        <div style="border-bottom: 1px solid #444; padding: 10px 0;">
+                            <p><strong>${comment.name}</strong> (${comment.email}) - ${comment.date}</p>
+                            <p>Calificación: ${'★'.repeat(comment.rating)}${'☆'.repeat(5-comment.rating)}</p>
+                            <p>Interés: ${comment.category}</p>
+                            <p>${comment.comments || 'Sin comentarios adicionales'}</p>
+                        </div>
+                    `;
+                });
+                commentsList.innerHTML = html;
+            }
+            
+            document.getElementById('formulario').style.display = 'none';
+            document.getElementById('commentsSection').style.display = 'block';
+        }
+
+        // Iniciar cuando se carga la página
+        window.onload = init;
+    </script>
+</body>
+</html>
